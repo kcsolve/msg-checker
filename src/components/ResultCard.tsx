@@ -34,10 +34,9 @@ const QUICK_REFINE_ACTIONS: Array<{
   tone: ToneStyle;
   instruction?: string;
 }> = [
-  { label: "再簡短啲", tone: "shorter" },
-  { label: "再正式啲", tone: "formal" },
-  { label: "再委婉啲", tone: "softer" },
-  { label: "再果斷啲", tone: "sharper" },
+  { label: "更簡短", tone: "shorter" },
+  { label: "正式委婉", tone: "formal" },
+  { label: "輕鬆親切", tone: "casual" },
   {
     label: "換種講法",
     tone: "natural",

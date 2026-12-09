@@ -653,7 +653,7 @@ function applyRoleAndTonePolish(params: {
   // Student addressing professor
   if (
     params.role === "student" &&
-    params.audience === "professor" &&
+    params.tone !== "casual" &&
     /^hi prof\b/i.test(out)
   ) {
     out = out.replace(/^hi prof\b/i, "Dear Professor");

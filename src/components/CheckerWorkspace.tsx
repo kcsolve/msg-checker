@@ -47,14 +47,12 @@ export function CheckerWorkspace({
   isDemoMode,
 }: CheckerWorkspaceProps) {
   const activeRole = useCheckyStore((s) => s.activeRole);
-  const activeAudience = useCheckyStore((s) => s.activeAudience);
   const activeTone = useCheckyStore((s) => s.activeTone);
   const settings = useCheckyStore((s) => s.settings);
   const mistakes = useCheckyStore((s) => s.mistakes);
   const history = useCheckyStore((s) => s.history);
   const dailyUsage = useCheckyStore((s) => s.dailyUsage);
 
-  const setAudience = useCheckyStore((s) => s.setAudience);
   const setTone = useCheckyStore((s) => s.setTone);
   const recordCheck = useCheckyStore((s) => s.recordCheck);
   const recordExtraUsage = useCheckyStore((s) => s.recordExtraUsage);
@@ -114,7 +112,6 @@ export function CheckerWorkspace({
   async function runCheck(opts?: {
     overrideText?: string;
     overrideTone?: ToneStyle;
-    overrideAudience?: typeof activeAudience;
     refineInstruction?: string;
     isRefine?: boolean;
   }) {
@@ -126,7 +123,7 @@ export function CheckerWorkspace({
     }
 
     const toneToUse = opts?.overrideTone ?? activeTone;
-    const audienceToUse = opts?.overrideAudience ?? activeAudience;
+    const audienceToUse = "general" as const;
 
     setError(null);
     setIsRateLimited(false);
@@ -177,7 +174,7 @@ export function CheckerWorkspace({
 
       // If 3-tone compare panel is already open, refresh variants too
       if (showVariants && !opts?.isRefine) {
-        void fetchVariants(textToUse, audienceToUse);
+        void fetchVariants(textToUse);
       }
     } catch (err) {
       if (err instanceof ClientCheckError && err.rateLimited) {
@@ -190,10 +187,7 @@ export function CheckerWorkspace({
     }
   }
 
-  async function fetchVariants(
-    textInput?: string,
-    audienceInput?: typeof activeAudience
-  ) {
+  async function fetchVariants(textInput?: string) {
     const textToUse = (textInput ?? draft).trim();
     if (!textToUse) return;
     setIsLoadingVariants(true);
@@ -201,7 +195,7 @@ export function CheckerWorkspace({
       const varRes = await executeVariants({
         text: textToUse,
         role: activeRole,
-        audience: audienceInput ?? activeAudience,
+        audience: "general",
         replyContext: showReplyContext ? replyContext.trim() : undefined,
         explanationLang: settings.explanationLang,
         englishVariant: settings.englishVariant,
@@ -243,7 +237,6 @@ export function CheckerWorkspace({
     const ex = roleDef.examples[exampleIdx];
     if (!ex) return;
     setDraft(ex.text);
-    setAudience(ex.audience);
     setTone(ex.tone);
     if (ex.replyContext) {
       setReplyContext(ex.replyContext);
@@ -255,7 +248,6 @@ export function CheckerWorkspace({
     setError(null);
     void runCheck({
       overrideText: ex.text,
-      overrideAudience: ex.audience,
       overrideTone: ex.tone,
     });
   }
@@ -301,41 +293,13 @@ export function CheckerWorkspace({
 
       {/* Main Checky-Style Input Card */}
       <section className="overflow-hidden rounded-2xl border border-zinc-200/90 bg-white shadow-xs transition focus-within:border-teal-600/60 focus-within:ring-2 focus-within:ring-teal-500/10 dark:border-zinc-800 dark:bg-[#14171C] dark:focus-within:border-teal-500/60">
-        {/* Audience & Tone Pill Controls */}
-        <div className="space-y-2 border-b border-zinc-100 bg-zinc-50/60 px-4 py-3 sm:px-5 dark:border-zinc-800/80 dark:bg-zinc-900/40">
-          {/* Audience Row */}
+        {/* Streamlined Single-Row Tone Pill Controls */}
+        <div className="border-b border-zinc-100 bg-zinc-50/60 px-4 py-2.5 sm:px-5 dark:border-zinc-800/80 dark:bg-zinc-900/40">
           <div className="flex items-center gap-2">
-            <span className="w-9 shrink-0 text-[11px] font-semibold tracking-wide text-zinc-400 uppercase">
-              對象
-            </span>
-            <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto py-0.5">
-              {roleDef.audiences.map((aud) => {
-                const active = activeAudience === aud.id;
-                return (
-                  <button
-                    key={aud.id}
-                    type="button"
-                    title={aud.hint}
-                    onClick={() => setAudience(aud.id)}
-                    className={`shrink-0 rounded-full px-3 py-1 text-xs font-medium transition ${
-                      active
-                        ? "bg-zinc-900 text-white shadow-xs dark:bg-zinc-100 dark:text-zinc-900"
-                        : "bg-white text-zinc-600 ring-1 ring-zinc-200/80 hover:bg-zinc-100 hover:text-zinc-900 dark:bg-zinc-900 dark:text-zinc-300 dark:ring-zinc-700/80 dark:hover:bg-zinc-800"
-                    }`}
-                  >
-                    {aud.label}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* Tone Row */}
-          <div className="flex items-center gap-2">
-            <span className="w-9 shrink-0 text-[11px] font-semibold tracking-wide text-zinc-400 uppercase">
+            <span className="shrink-0 text-[11px] font-semibold tracking-wide text-zinc-400">
               語氣
             </span>
-            <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto py-0.5">
+            <div className="no-scrollbar flex flex-1 items-center gap-1.5 overflow-x-auto py-0.5">
               {TONE_OPTIONS.map((t) => {
                 const active = activeTone === t.id;
                 return (
@@ -344,7 +308,7 @@ export function CheckerWorkspace({
                     type="button"
                     title={t.shortDesc}
                     onClick={() => setTone(t.id)}
-                    className={`shrink-0 rounded-full px-3 py-1 text-xs font-medium transition ${
+                    className={`shrink-0 rounded-full px-3.5 py-1 text-xs font-medium transition ${
                       active
                         ? "bg-teal-700 text-white shadow-xs dark:bg-teal-500 dark:text-zinc-950"
                         : "bg-white text-zinc-600 ring-1 ring-zinc-200/80 hover:bg-zinc-100 hover:text-zinc-900 dark:bg-zinc-900 dark:text-zinc-300 dark:ring-zinc-700/80 dark:hover:bg-zinc-800"

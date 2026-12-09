@@ -11,11 +11,7 @@ import {
   Trash2,
 } from "lucide-react";
 import { HistoryEntry, UserRole } from "@/types/checky";
-import {
-  getAudienceLabel,
-  getToneLabel,
-  ROLE_DEFINITIONS,
-} from "@/lib/roles";
+import { getToneLabel, ROLE_DEFINITIONS } from "@/lib/roles";
 import { useCheckyStore } from "@/lib/storage";
 
 interface HistoryViewProps {
@@ -146,9 +142,6 @@ export function HistoryView({ onLoadDraft }: HistoryViewProps) {
                 <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
                   <span className="rounded-md bg-teal-50 px-2 py-0.5 font-semibold text-teal-800 dark:bg-teal-950/60 dark:text-teal-300">
                     {ROLE_DEFINITIONS[item.role].label}
-                  </span>
-                  <span className="rounded-md bg-zinc-100 px-2 py-0.5 font-medium text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">
-                    {getAudienceLabel(item.audience)}
                   </span>
                   <span className="rounded-md bg-zinc-100 px-2 py-0.5 font-medium text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">
                     {getToneLabel(item.tone)}

@@ -63,14 +63,14 @@ export const ROLE_DEFINITIONS: Record<UserRole, RoleDefinition> = {
     examples: [
       {
         label: "問教授延交功課",
-        audience: "professor",
-        tone: "softer",
+        audience: "general",
+        tone: "formal",
         text: "Hi Prof, 我呢兩日病咗唔舒服，可唔可以 extend 個 essay deadline 兩日？I will submit it as soon as possible, thank you very much.",
       },
       {
         label: "同組員分組分工",
-        audience: "groupmate",
-        tone: "natural",
+        audience: "general",
+        tone: "casual",
         text: "Hey guys, I finish my part already, can we discuss about the presentation slides tonight? 我覺得仲要加多啲 data 比較好。",
       },
       {
@@ -112,19 +112,19 @@ export const ROLE_DEFINITIONS: Record<UserRole, RoleDefinition> = {
     examples: [
       {
         label: "向 Boss 改會議時間",
-        audience: "boss",
-        tone: "softer",
+        audience: "general",
+        tone: "formal",
         text: "Hi Boss, 聽日個 meeting 可唔可以 push back 去 3pm? Because I need to finish the client deck first, sorry for the inconvenience.",
       },
       {
         label: "同同事 Follow up",
-        audience: "colleague",
+        audience: "general",
         tone: "natural",
         text: "Hi Amy, 想問下份 report 睇完未？Please kindly revert back to me before 5pm so we can discuss about the next step.",
       },
       {
         label: "回覆客戶查詢",
-        audience: "client",
+        audience: "general",
         tone: "formal",
         text: "Thanks for your email. We already receive your feedback and I very appreciate your patience. 我哋會喺星期五前 update 你個最新版本。",
         replyContext:
@@ -172,19 +172,19 @@ export const ROLE_DEFINITIONS: Record<UserRole, RoleDefinition> = {
     examples: [
       {
         label: "向高層匯報延期風險",
-        audience: "executive",
-        tone: "sharper",
+        audience: "general",
+        tone: "shorter",
         text: "Hi all, 我覺得個 launch date 可能有啲緊，because engineering team 仲有兩個 blocker 未解決。I think maybe we should push it by one week to make sure quality is okay.",
       },
       {
         label: "俾下屬建設性 Feedback",
-        audience: "direct-report",
-        tone: "softer",
+        audience: "general",
+        tone: "natural",
         text: "Good job on the demo today! 不過 presentation 入面啲數據講得太細，next time 記得先講重點結論，咁 stakeholders 會易跟好多。",
       },
       {
         label: "跨部門禮貌婉拒加需求",
-        audience: "cross-team",
+        audience: "general",
         tone: "formal",
         text: "Thanks for raising this request. 我哋呢個 sprint 已經 full 咗，唔可以再塞多一個 feature 入去。Can we review it again in next quarter planning?",
       },
@@ -202,11 +202,8 @@ export interface ToneOption {
 export const TONE_OPTIONS: ToneOption[] = [
   { id: "natural", label: "自然地道", enLabel: "Natural", shortDesc: "保留原意，最順口自然" },
   { id: "shorter", label: "更簡短", enLabel: "Shorter", shortDesc: "去蕪存菁，直奔重點" },
-  { id: "formal", label: "正式得體", enLabel: "Formal", shortDesc: "專業商務／學術語氣" },
+  { id: "formal", label: "正式委婉", enLabel: "Formal", shortDesc: "專業得體、客氣有禮" },
   { id: "casual", label: "輕鬆親切", enLabel: "Casual", shortDesc: "自然友善、無距離感" },
-  { id: "softer", label: "委婉禮貌", enLabel: "Softer", shortDesc: "緩衝語氣、減少壓迫感" },
-  { id: "sharper", label: "果斷清晰", enLabel: "Sharper", shortDesc: "自信明確、去除猶豫詞" },
-  { id: "poetic", label: "優雅潤飾", enLabel: "Polished", shortDesc: "用字考究、流暢有力" },
 ];
 
 export const CATEGORY_META: Record<
@@ -266,5 +263,10 @@ export function getAudienceLabel(audience: Audience): string {
 }
 
 export function getToneLabel(tone: ToneStyle): string {
-  return TONE_OPTIONS.find((t) => t.id === tone)?.label ?? tone;
+  const legacy: Partial<Record<ToneStyle, string>> = {
+    softer: "正式委婉",
+    sharper: "更簡短",
+    poetic: "正式委婉",
+  };
+  return TONE_OPTIONS.find((t) => t.id === tone)?.label ?? legacy[tone] ?? tone;
 }

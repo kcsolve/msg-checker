@@ -383,9 +383,18 @@ export const useCheckyStore = create<CheckyStoreState>()(
       storage: createJSONStorage(() => safeLocalStorage),
       merge: (persistedState, currentState) => {
         const persisted = (persistedState ?? {}) as Partial<CheckyStoreState>;
+        const normalizeTone = (t?: ToneStyle): ToneStyle => {
+          if (t === "softer" || t === "poetic") return "formal";
+          if (t === "sharper") return "shorter";
+          if (t === "natural" || t === "shorter" || t === "formal" || t === "casual") {
+            return t;
+          }
+          return currentState.activeTone;
+        };
         return {
           ...currentState,
           ...persisted,
+          activeTone: normalizeTone(persisted.activeTone),
           settings: {
             ...currentState.settings,
             ...(persisted.settings ?? {}),
