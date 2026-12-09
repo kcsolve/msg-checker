@@ -8,8 +8,23 @@ export const metadata: Metadata = {
   description:
     "專為香港及繁體中文寫作者打造：輸入英文、中文或中英夾雜草稿，按學生／打工仔／管理層角色一鍵改寫成地道自然英文，附即時差異對照與個人化文法微學習。",
   manifest: `${basePath}/manifest.json`,
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "default",
+    title: "MSG Checker",
+  },
   icons: {
-    icon: `${basePath}/icon.svg`,
+    icon: [
+      { url: `${basePath}/icon-192.png`, sizes: "192x192", type: "image/png" },
+      { url: `${basePath}/icon.svg`, type: "image/svg+xml" },
+    ],
+    apple: [
+      {
+        url: `${basePath}/apple-touch-icon.png`,
+        sizes: "180x180",
+        type: "image/png",
+      },
+    ],
   },
 };
 
@@ -20,6 +35,7 @@ export const viewport: Viewport = {
   ],
   width: "device-width",
   initialScale: 1,
+  viewportFit: "cover",
 };
 
 export default function RootLayout({

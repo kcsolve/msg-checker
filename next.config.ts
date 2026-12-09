@@ -9,6 +9,7 @@ const nextConfig: NextConfig = {
   ...(isGitHubPages
     ? {
         output: "export",
+        trailingSlash: true,
         basePath: "/msg-checker",
         assetPrefix: "/msg-checker/",
         images: { unoptimized: true },

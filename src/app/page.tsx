@@ -49,9 +49,9 @@ export default function HomePage() {
   // Theme management
   useEffect(() => {
     if (!mounted) return;
-    const prefersDark = window.matchMedia(
-      "(prefers-color-scheme: dark)"
-    ).matches;
+    const prefersDark =
+      typeof window.matchMedia === "function" &&
+      window.matchMedia("(prefers-color-scheme: dark)").matches;
     const dark =
       settings.theme === "dark" ||
       (settings.theme === "system" && prefersDark);

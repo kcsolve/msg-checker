@@ -34,12 +34,12 @@ export function UsageBar({
   compact = false,
 }: UsageBarProps) {
   const todayStats = useMemo(() => {
-    const isToday = dailyUsage.date === getTodayKey();
+    const isToday = Boolean(dailyUsage?.date) && dailyUsage.date === getTodayKey();
     return {
-      requests: isToday ? dailyUsage.requests : 0,
-      aiRequests: isToday ? dailyUsage.aiRequests : 0,
-      basicRequests: isToday ? dailyUsage.basicRequests : 0,
-      totalTokens: isToday ? dailyUsage.totalTokens : 0,
+      requests: isToday ? dailyUsage.requests || 0 : 0,
+      aiRequests: isToday ? dailyUsage.aiRequests || 0 : 0,
+      basicRequests: isToday ? dailyUsage.basicRequests || 0 : 0,
+      totalTokens: isToday ? dailyUsage.totalTokens || 0 : 0,
     };
   }, [dailyUsage]);
 

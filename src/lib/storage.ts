@@ -1,7 +1,34 @@
 "use client";
 
 import { create } from "zustand";
-import { persist } from "zustand/middleware";
+import { createJSONStorage, persist, StateStorage } from "zustand/middleware";
+
+const safeLocalStorage: StateStorage = {
+  getItem: (name) => {
+    try {
+      if (typeof window === "undefined") return null;
+      return window.localStorage.getItem(name);
+    } catch {
+      return null;
+    }
+  },
+  setItem: (name, value) => {
+    try {
+      if (typeof window === "undefined") return;
+      window.localStorage.setItem(name, value);
+    } catch {
+      // Ignore storage quota or private-mode security errors on iOS standalone WebView
+    }
+  },
+  removeItem: (name) => {
+    try {
+      if (typeof window === "undefined") return;
+      window.localStorage.removeItem(name);
+    } catch {
+      // Ignore
+    }
+  },
+};
 import {
   AppSettings,
   Audience,
@@ -353,6 +380,37 @@ export const useCheckyStore = create<CheckyStoreState>()(
     }),
     {
       name: "msg-checker-storage-v1",
+      storage: createJSONStorage(() => safeLocalStorage),
+      merge: (persistedState, currentState) => {
+        const persisted = (persistedState ?? {}) as Partial<CheckyStoreState>;
+        return {
+          ...currentState,
+          ...persisted,
+          settings: {
+            ...currentState.settings,
+            ...(persisted.settings ?? {}),
+            dailyLimit:
+              typeof persisted.settings?.dailyLimit === "number"
+                ? persisted.settings.dailyLimit
+                : currentState.settings.dailyLimit,
+            byok: {
+              ...currentState.settings.byok,
+              ...(persisted.settings?.byok ?? {}),
+            },
+          },
+          dailyUsage:
+            persisted.dailyUsage && typeof persisted.dailyUsage.date === "string"
+              ? persisted.dailyUsage
+              : currentState.dailyUsage,
+          mistakes:
+            persisted.mistakes && typeof persisted.mistakes === "object"
+              ? { ...currentState.mistakes, ...persisted.mistakes }
+              : currentState.mistakes,
+          history: Array.isArray(persisted.history)
+            ? persisted.history
+            : currentState.history,
+        };
+      },
       partialize: (state) => ({
         activeRole: state.activeRole,
         activeAudience: state.activeAudience,
