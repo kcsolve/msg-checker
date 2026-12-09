@@ -1,0 +1,16 @@
+{
+  "name": "MSG Checker — Natural English",
+  "short_name": "MSG Checker",
+  "description": "Write clear, natural English from English, Chinese, or mixed Cantonese drafts — with role-aware tone switching and micro-lessons.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#FAFAFA",
+  "theme_color": "#0F766E",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

@@ -1,0 +1,67 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --surface-canvas: #f6f7f8;
+    --surface-card: #ffffff;
+    --surface-subtle: #f1f3f5;
+    --border-hairline: #e4e7ec;
+    --text-primary: #111827;
+    --text-secondary: #525866;
+    --text-muted: #868c98;
+    --accent-primary: #0f766e;
+    --accent-hover: #0d625c;
+  }
+
+  .dark {
+    --surface-canvas: #0b0d10;
+    --surface-card: #14171c;
+    --surface-subtle: #1c2028;
+    --border-hairline: #262b35;
+    --text-primary: #f3f4f6;
+    --text-secondary: #a1a8b5;
+    --text-muted: #6c7484;
+    --accent-primary: #14b8a6;
+    --accent-hover: #2dd4bf;
+  }
+
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    background-color: var(--surface-canvas);
+    color: var(--text-primary);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display",
+      "PingFang HK", "PingFang TC", "Hiragino Sans CNS", "Microsoft JhengHei",
+      "Noto Sans TC", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+}
+
+/* Subtle custom scrollbars for horizontal pill bars */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@keyframes fadeSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-slide-up {
+  animation: fadeSlideUp 0.22s ease-out forwards;
+}
