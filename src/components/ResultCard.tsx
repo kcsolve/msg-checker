@@ -62,6 +62,11 @@ export function ResultCard({
   const [showDiff, setShowDiff] = useState(true);
   const [copied, setCopied] = useState(false);
 
+  const isUnchanged = useMemo(
+    () => originalText.trim() === result.improvedText.trim(),
+    [originalText, result.improvedText]
+  );
+
   const isMixed = useMemo(
     () => result.isMixedLanguage || containsCJK(originalText),
     [result.isMixedLanguage, originalText]
@@ -97,20 +102,40 @@ export function ResultCard({
         <div className="flex items-center gap-2">
           <span className="inline-flex items-center gap-1 rounded-full bg-teal-50 px-2.5 py-1 text-xs font-semibold text-teal-800 dark:bg-teal-950/70 dark:text-teal-300">
             <Sparkles className="h-3 w-3" />
-            {isBasicFree ? "文法修正結果" : "地道自然英文"}
+            {isUnchanged
+              ? "原文無需修改"
+              : isBasicFree
+                ? "文法修正結果"
+                : "地道自然英文"}
           </span>
 
-          {/* Naturalness Upgrade Meter */}
+          {/* Naturalness Meter — never show a fake score jump when text is unchanged */}
           <span
-            title="原文自然度 → 改寫後自然度"
+            title={
+              isUnchanged
+                ? "原文文法自然，未作任何改動"
+                : "原文自然度 → 改寫後自然度"
+            }
             className="inline-flex items-center gap-1 rounded-full border border-zinc-200/80 bg-zinc-50 px-2.5 py-0.5 text-[11px] font-medium text-zinc-600 tabular-nums dark:border-zinc-700/80 dark:bg-zinc-900 dark:text-zinc-300"
           >
-            <span>自然度</span>
-            <span className="text-zinc-400">{result.naturalnessScore}</span>
-            <span>→</span>
-            <span className="font-semibold text-teal-700 dark:text-teal-400">
-              {result.improvedScore}
-            </span>
+            {isUnchanged || result.improvedScore <= result.naturalnessScore ? (
+              <>
+                <span>自然度</span>
+                <span className="font-semibold text-teal-700 dark:text-teal-400">
+                  {result.naturalnessScore}
+                </span>
+                <span className="text-zinc-400">· 無變動</span>
+              </>
+            ) : (
+              <>
+                <span>自然度</span>
+                <span className="text-zinc-400">{result.naturalnessScore}</span>
+                <span>→</span>
+                <span className="font-semibold text-teal-700 dark:text-teal-400">
+                  {result.improvedScore}
+                </span>
+              </>
+            )}
           </span>
 
           {(result.engineMode === "basic-free" || result.isDemo) && (
@@ -121,19 +146,21 @@ export function ResultCard({
         </div>
 
         <div className="flex items-center gap-1.5">
-          {/* Diff View Toggle */}
-          <button
-            type="button"
-            onClick={() => setShowDiff((v) => !v)}
-            className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-xs font-medium transition ${
-              showDiff
-                ? "border-teal-200 bg-teal-50 text-teal-800 dark:border-teal-800 dark:bg-teal-950/60 dark:text-teal-300"
-                : "border-zinc-200 bg-white text-zinc-600 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-400"
-            }`}
-          >
-            <GitCompareArrows className="h-3.5 w-3.5" />
-            <span>{showDiff ? "對照中" : "差異對照"}</span>
-          </button>
+          {/* Diff View Toggle — only show when there are actual changes */}
+          {!isUnchanged && (
+            <button
+              type="button"
+              onClick={() => setShowDiff((v) => !v)}
+              className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-xs font-medium transition ${
+                showDiff
+                  ? "border-teal-200 bg-teal-50 text-teal-800 dark:border-teal-800 dark:bg-teal-950/60 dark:text-teal-300"
+                  : "border-zinc-200 bg-white text-zinc-600 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-400"
+              }`}
+            >
+              <GitCompareArrows className="h-3.5 w-3.5" />
+              <span>{showDiff ? "對照中" : "差異對照"}</span>
+            </button>
+          )}
 
           {/* Star / Save */}
           <button

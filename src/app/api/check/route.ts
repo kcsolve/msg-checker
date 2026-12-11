@@ -91,8 +91,15 @@ export async function POST(req: NextRequest) {
     const parsedJson = JSON.parse(llmResult.json);
     const validated = CheckResultPayloadSchema.parse(parsedJson);
 
+    const unchanged =
+      validated.improvedText.trim() === input.text.trim() ||
+      validated.changes.length === 0;
+
     const response: CheckResponse = {
       ...validated,
+      improvedScore: unchanged
+        ? validated.naturalnessScore
+        : Math.max(validated.naturalnessScore, validated.improvedScore),
       isMixedLanguage: validated.isMixedLanguage || containsCJK(input.text),
       providerUsed: `${resolved.provider}:${resolved.model}`,
       engineMode: "ai",

@@ -1078,16 +1078,19 @@ export async function runFreeBasicCheck(params: {
           "Grammar and spelling look solid! (Free Basic mode checks grammar only — add an AI key in Settings for stylistic rewrites.)"
         );
 
-  const naturalnessScore =
-    dedupedChanges.length === 0
-      ? 92
-      : Math.max(52, 88 - dedupedChanges.length * 8);
+  const hasActualChange = working.trim() !== raw.trim();
+  const naturalnessScore = !hasActualChange
+    ? 96
+    : Math.max(52, 88 - dedupedChanges.length * 8);
+  const improvedScore = !hasActualChange
+    ? naturalnessScore
+    : Math.min(97, Math.max(92, naturalnessScore + 12));
 
   return {
     improvedText: working,
     isMixedLanguage: false,
     naturalnessScore,
-    improvedScore: Math.min(97, Math.max(92, naturalnessScore + 12)),
+    improvedScore,
     summaryNote,
     changes: dedupedChanges,
     providerUsed: engineLabel,

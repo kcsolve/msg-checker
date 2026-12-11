@@ -124,8 +124,14 @@ export async function executeCheck(
       temperature: body.tone === "poetic" ? 0.55 : 0.3,
     });
     const validated = CheckResultPayloadSchema.parse(JSON.parse(llmResult.json));
+    const unchanged =
+      validated.improvedText.trim() === body.text.trim() ||
+      validated.changes.length === 0;
     return {
       ...validated,
+      improvedScore: unchanged
+        ? validated.naturalnessScore
+        : Math.max(validated.naturalnessScore, validated.improvedScore),
       isMixedLanguage: validated.isMixedLanguage || containsCJK(body.text),
       providerUsed: `${resolved.provider}:${resolved.model}`,
       engineMode: "ai",
