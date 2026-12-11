@@ -92,6 +92,7 @@ export interface CheckResponse {
   changes: ChangeItem[];
   providerUsed: string;
   engineMode?: "basic-free" | "ai";
+  needsAIForChinese?: boolean;
   usage?: TokenUsage;
   isDemo?: boolean;
 }

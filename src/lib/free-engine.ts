@@ -10,7 +10,6 @@ import {
   VariantsResponse,
 } from "@/types/checky";
 import { containsCJK } from "./diff";
-import { buildDemoCheckResponse } from "./demo-data";
 
 interface LocalRule {
   regex: RegExp;
@@ -23,10 +22,9 @@ interface LocalRule {
   reasonHK: string;
   reasonTW: string;
   reasonEN: string;
-  exampleBad?: string;
-  exampleGood?: string;
+  exampleBad: string;
+  exampleGood: string;
   roles?: UserRole[];
-  tones?: ToneStyle[];
 }
 
 function pickLang(
@@ -41,8 +39,9 @@ function pickLang(
 }
 
 /**
- * Comprehensive built-in Hong Kong / Cantonese Chinglish, grammar, preposition,
- * redundancy, and register rules that work 100% locally with ZERO API key.
+ * Built-in Hong Kong / Cantonese Chinglish, grammar, preposition, and redundancy rules.
+ * Runs 100% locally in Free Basic Mode alongside LanguageTool.
+ * Every rule carries complete full-sentence examples for clean fill-in-the-blank quizzes.
  */
 const LOCAL_GRAMMAR_AND_CHINGLISH_RULES: LocalRule[] = [
   {
@@ -211,7 +210,7 @@ const LOCAL_GRAMMAR_AND_CHINGLISH_RULES: LocalRule[] = [
     reasonTW: "better / easier 已是比較級，不可疊加 more（加強程度請用 much）。",
     reasonEN: "Drop 'more' before comparative adjectives (or use 'much better').",
     exampleBad: "This version is more better than the old one.",
-    exampleGood: "This version is much better than the old one.",
+    exampleGood: "This version is better than the old one.",
   },
   {
     regex: /\b(can|could|will|would) able to\b/gi,
@@ -267,8 +266,12 @@ const LOCAL_GRAMMAR_AND_CHINGLISH_RULES: LocalRule[] = [
     exampleGood: "I suggest that you double-check the figures.",
   },
   {
-    regex: /\b(do|did|doing|make|made) a mistake\b/gi,
-    replacement: (m) => m.replace(/^do\b/i, "make").replace(/^did\b/i, "made").replace(/^doing\b/i, "making"),
+    regex: /\b(do|did|doing) a mistake\b/gi,
+    replacement: (m) =>
+      m
+        .replace(/^do\b/i, "make")
+        .replace(/^did\b/i, "made")
+        .replace(/^doing\b/i, "making"),
     category: "word-choice",
     patternKey: "make-a-mistake",
     titleHK: "「犯錯」固定搭配係 make a mistake，唔係 do a mistake",
@@ -282,7 +285,11 @@ const LOCAL_GRAMMAR_AND_CHINGLISH_RULES: LocalRule[] = [
   },
   {
     regex: /\b(do|did|doing) a decision\b/gi,
-    replacement: (m) => m.replace(/^do\b/i, "make").replace(/^did\b/i, "made").replace(/^doing\b/i, "making"),
+    replacement: (m) =>
+      m
+        .replace(/^do\b/i, "make")
+        .replace(/^did\b/i, "made")
+        .replace(/^doing\b/i, "making"),
     category: "word-choice",
     patternKey: "make-a-decision",
     titleHK: "「作決定」固定搭配係 make a decision",
@@ -392,7 +399,7 @@ const LOCAL_GRAMMAR_AND_CHINGLISH_RULES: LocalRule[] = [
     reasonTW: "英文職場慣用名字稱呼主管，'Hi Boss' 較不自然。",
     reasonEN: "Native English workplaces use first names rather than 'Hi Boss'.",
     exampleBad: "Hi Boss, can we reschedule our 1-on-1?",
-    exampleGood: "Hi Alex, could we reschedule our 1-on-1?",
+    exampleGood: "Hi Alex, can we reschedule our 1-on-1?",
   },
   {
     regex: /\bthanks for your kindly\b/gi,
@@ -462,135 +469,50 @@ const LOCAL_GRAMMAR_AND_CHINGLISH_RULES: LocalRule[] = [
     reasonHK: "pls 屬於聊天縮寫，喺 Email 或對上司／教授使用會顯得太隨便。",
     reasonTW: "pls 過於口語簡略，正式溝通宜拼寫完整 please。",
     reasonEN: "Use the full word 'please' for a cleaner, more professional tone.",
+    exampleBad: "Could you pls review the slides today?",
+    exampleGood: "Could you please review the slides today?",
   },
   {
     regex: /\bthx\b/gi,
     replacement: "thanks",
     category: "tone",
+    patternKey: "text-slang-thx",
     titleHK: "用 thanks / thank you 取代縮寫 thx",
     titleTW: "使用 thanks 或 thank you 取代縮寫 thx",
     titleEN: "Spell out 'thanks' instead of 'thx'",
     reasonHK: "寫完整 thanks 或 thank you 會顯得更有誠意同專業。",
     reasonTW: "拼寫完整單字更能展現禮貌與專業度。",
     reasonEN: "Spelling out 'thanks' reads much more politely than 'thx'.",
+    exampleBad: "Thx for sending the updated deck!",
+    exampleGood: "Thanks for sending the updated deck!",
   },
   {
-    regex: /\b(wanna)\b/gi,
+    regex: /\bwanna\b/gi,
     replacement: "want to",
     category: "tone",
+    patternKey: "slang-wanna",
     titleHK: "書寫時將口語縮寫 wanna 改為 want to",
     titleTW: "書寫時將口語縮寫 wanna 改為 want to",
     titleEN: "Use 'want to' instead of spoken slang 'wanna'",
     reasonHK: "wanna 屬於非常口語嘅拼法，書寫 Email 或功課應該用 want to / would like to。",
     reasonTW: "wanna 過於口語，正式書寫應改用 want to。",
     reasonEN: "Replace casual 'wanna' with 'want to' in written communication.",
-    tones: ["natural", "formal", "softer", "sharper", "shorter", "poetic"],
+    exampleBad: "I wanna confirm the schedule for next week.",
+    exampleGood: "I want to confirm the schedule for next week.",
   },
   {
-    regex: /\b(gonna)\b/gi,
+    regex: /\bgonna\b/gi,
     replacement: "going to",
     category: "tone",
+    patternKey: "slang-gonna",
     titleHK: "書寫時將口語縮寫 gonna 改為 going to",
     titleTW: "書寫時將 gonna 改為 going to",
     titleEN: "Use 'going to' instead of 'gonna'",
     reasonHK: "gonna 適合朋友閒聊，職場或學術寫作改用 going to 更得體。",
     reasonTW: "書面語宜改用 going to。",
     reasonEN: "Replace informal 'gonna' with 'going to'.",
-    tones: ["natural", "formal", "softer", "sharper", "shorter", "poetic"],
-  },
-];
-
-/**
- * Common Hong Kong Cantonese/Chinese mixed-draft phrase replacements
- * for the zero-API-key Basic Edition.
- */
-const CANTONESE_MIXED_REPLACEMENTS: Array<{
-  regex: RegExp;
-  replacement: string;
-  originalLabel: string;
-  reasonHK: string;
-  reasonTW: string;
-  reasonEN: string;
-}> = [
-  {
-    regex: /聽日個\s*meeting/gi,
-    replacement: "tomorrow's meeting",
-    originalLabel: "聽日個 meeting",
-    reasonHK: "將廣東話時間＋名詞轉為自然所有格 tomorrow's meeting。",
-    reasonTW: "將混打詞組轉換為自然所有格 tomorrow's meeting。",
-    reasonEN: "Translated mixed phrase into natural possessive 'tomorrow's meeting'.",
-  },
-  {
-    regex: /可唔可以/g,
-    replacement: "could we",
-    originalLabel: "可唔可以",
-    reasonHK: "用 could we / would it be possible to 提出請求更有禮貌。",
-    reasonTW: "使用 could we 表達請求更自然委婉。",
-    reasonEN: "Translated '可唔可以' into a polite English request.",
-  },
-  {
-    regex: /唔好意思/g,
-    replacement: "sorry",
-    originalLabel: "唔好意思",
-    reasonHK: "轉譯為自然道歉／客氣開頭。",
-    reasonTW: "轉譯為自然的致歉用語。",
-    reasonEN: "Translated Cantonese polite apology.",
-  },
-  {
-    regex: /幫手睇睇/g,
-    replacement: "help take a look at",
-    originalLabel: "幫手睇睇",
-    reasonHK: "「幫手睇睇」地道英文係 help take a look at / review。",
-    reasonTW: "轉換為地道片語 help take a look at。",
-    reasonEN: "Translated into idiomatic 'help take a look at'.",
-  },
-  {
-    regex: /跟進下/g,
-    replacement: "follow up on",
-    originalLabel: "跟進下",
-    reasonHK: "職場「跟進」固定用 follow up on。",
-    reasonTW: "職場「跟進」慣用片語為 follow up on。",
-    reasonEN: "Translated into standard workplace phrasal verb 'follow up on'.",
-  },
-  {
-    regex: /份\s*report/gi,
-    replacement: "the report",
-    originalLabel: "份 report",
-    reasonHK: "英文唔使量詞，補返定冠詞 the report。",
-    reasonTW: "英文不需中文量詞，加上定冠詞 the report。",
-    reasonEN: "Replaced Chinese classifier with definite article 'the report'.",
-  },
-  {
-    regex: /聽日/g,
-    replacement: "tomorrow",
-    originalLabel: "聽日",
-    reasonHK: "轉譯為英文時間詞 tomorrow。",
-    reasonTW: "轉譯為 tomorrow。",
-    reasonEN: "Translated '聽日' to 'tomorrow'.",
-  },
-  {
-    regex: /今日/g,
-    replacement: "today",
-    originalLabel: "今日",
-    reasonHK: "轉譯為 today。",
-    reasonTW: "轉譯為 today。",
-    reasonEN: "Translated '今日' to 'today'.",
-  },
-  {
-    regex: /尋日|琴日/g,
-    replacement: "yesterday",
-    originalLabel: "尋日",
-    reasonHK: "轉譯為 yesterday。",
-    reasonTW: "轉譯為 yesterday。",
-    reasonEN: "Translated to 'yesterday'.",
-  },
-  {
-    regex: /盡快/g,
-    replacement: "as soon as possible",
-    originalLabel: "盡快",
-    reasonHK: "轉譯為 as soon as possible。",
-    reasonTW: "轉譯為 as soon as possible。",
-    reasonEN: "Translated to 'as soon as possible'.",
+    exampleBad: "We are gonna launch the update on Friday.",
+    exampleGood: "We are going to launch the update on Friday.",
   },
 ];
 
@@ -640,22 +562,15 @@ function applySpellingVariant(
   return out;
 }
 
-function applyRoleAndTonePolish(params: {
+function applyRoleGrammarPolish(params: {
   text: string;
   role: UserRole;
-  audience: Audience;
-  tone: ToneStyle;
   lang: ExplanationLang;
   changes: ChangeItem[];
 }): string {
   let out = params.text;
 
-  // Student addressing professor
-  if (
-    params.role === "student" &&
-    params.tone !== "casual" &&
-    /^hi prof\b/i.test(out)
-  ) {
+  if (params.role === "student" && /^hi prof\b/i.test(out)) {
     out = out.replace(/^hi prof\b/i, "Dear Professor");
     params.changes.push({
       original: "Hi Prof",
@@ -675,126 +590,38 @@ function applyRoleAndTonePolish(params: {
         "Use 'Dear Professor' when emailing faculty"
       ),
       exampleBad: "Hi Prof, could I ask a question about the essay?",
-      exampleGood: "Dear Professor, may I ask a question about the essay?",
+      exampleGood: "Dear Professor, could I ask a question about the essay?",
     });
   }
 
-  // Manager / Sharper tone: strip weak hedging fillers
-  if (params.role === "manager" || params.tone === "sharper") {
-    if (/\bI just wanted to\b/i.test(out)) {
-      out = out.replace(/\bI just wanted to\b/gi, "I would like to");
-      params.changes.push({
-        original: "I just wanted to",
-        improved: "I would like to",
-        reason: pickLang(
-          params.lang,
-          "刪去弱化字眼 just，令管理層／果斷語氣更有份量。",
-          "移除弱化語氣的 just，使表達更具自信與份量。",
-          "Dropping 'just' gives your statement stronger executive presence."
-        ),
-        category: "tone",
-      });
-    }
-    if (/\bmake sure quality is okay\b/i.test(out)) {
-      out = out.replace(/\bmake sure quality is okay\b/gi, "protect release quality");
-      params.changes.push({
-        original: "make sure quality is okay",
-        improved: "protect release quality",
-        reason: pickLang(
-          params.lang,
-          "用 protect release quality 取代口語化嘅 quality is okay，更切合管理層匯報。",
-          "使用 protect release quality 更符合高階商務表達。",
-          "'protect release quality' is sharper and more executive."
-        ),
-        category: "word-choice",
-      });
-    }
-  }
-
-  // Shorter tone: trim verbose business openings
-  if (params.tone === "shorter") {
-    const conciseSwaps: Array<[RegExp, string, string]> = [
-      [/\bI am writing to let you know that\s+/gi, "", "I am writing to let you know that"],
-      [/\bin order to\b/gi, "to", "in order to"],
-      [/\bat this point in time\b/gi, "now", "at this point in time"],
-      [/\bdue to the fact that\b/gi, "because", "due to the fact that"],
-      [/\bthank you very much for your understanding\b/gi, "Thanks for understanding", "thank you very much for your understanding"],
-    ];
-    for (const [re, rep, origLabel] of conciseSwaps) {
-      if (re.test(out)) {
-        out = out.replace(re, rep);
-        params.changes.push({
-          original: origLabel,
-          improved: rep || "(刪去冗長開頭)",
-          reason: pickLang(
-            params.lang,
-            "精簡冗長字組，直奔主題更易讀。",
-            "精簡冗詞，讓重點更明確。",
-            "Trimmed wordy phrasing to make your message tighter."
-          ),
-          category: "conciseness",
-        });
-      }
-    }
-  }
-
-  // Softer / Formal tone: upgrade blunt "Can you (please)" -> "Could you please"
-  if (
-    (params.tone === "softer" || params.tone === "formal") &&
-    /\bCan you(?:\s+please)?\b/.test(out)
-  ) {
-    out = out.replace(/\bCan you(?:\s+please)?\b/g, "Could you please");
+  if (params.role === "manager" && /\bI just wanted to\b/i.test(out)) {
+    out = out.replace(/\bI just wanted to\b/gi, "I would like to");
     params.changes.push({
-      original: "Can you",
-      improved: "Could you please",
+      original: "I just wanted to",
+      improved: "I would like to",
       reason: pickLang(
         params.lang,
-        "用 Could you please 取代直接嘅 Can you，語氣柔和客氣好多。",
-        "改用 Could you please 使請求語氣更委婉有禮。",
-        "'Could you please' softens a direct request politely."
+        "管理層溝通刪去弱化字眼 just，語氣更果斷有份量。",
+        "管理層溝通移除弱化語氣的 just，使表達更具自信。",
+        "Dropping 'just' gives your leadership communication stronger clarity."
       ),
       category: "tone",
+      patternKey: "manager-drop-just",
+      patternTitle: pickLang(
+        params.lang,
+        "管理層溝通避免用 'I just wanted to' 弱化語氣",
+        "避免使用 'I just wanted to' 弱化語氣",
+        "Drop weak 'just' in executive communication"
+      ),
+      exampleBad: "I just wanted to confirm the Q3 budget.",
+      exampleGood: "I would like to confirm the Q3 budget.",
     });
   }
 
-  // Formal tone: expand common contractions
-  if (params.tone === "formal") {
-    const contractions: Array<[RegExp, string]> = [
-      [/\bcan't\b/g, "cannot"],
-      [/\bwon't\b/g, "will not"],
-      [/\bdon't\b/g, "do not"],
-      [/\bI'm\b/g, "I am"],
-      [/\bI'll\b/g, "I will"],
-      [/\bI've\b/g, "I have"],
-    ];
-    let expandedAny = false;
-    for (const [re, rep] of contractions) {
-      if (re.test(out)) {
-        out = out.replace(re, rep);
-        expandedAny = true;
-      }
-    }
-    if (expandedAny) {
-      params.changes.push({
-        original: "縮寫（I'm / can't 等）",
-        improved: "完整寫法（I am / cannot 等）",
-        reason: pickLang(
-          params.lang,
-          "正式場合展開縮寫會顯得更嚴謹專業。",
-          "正式書寫展開縮寫更顯專業嚴謹。",
-          "Expanded contractions for a cleaner formal register."
-        ),
-        category: "tone",
-      });
-    }
-  }
-
-  // Clean up spacing & leading capitalization
   out = out.replace(/\s{2,}/g, " ").trim();
   if (out.length > 0 && /^[a-z]/.test(out)) {
     out = out[0].toUpperCase() + out.slice(1);
   }
-
   return out;
 }
 
@@ -810,9 +637,19 @@ interface LTMatch {
   };
 }
 
-function mapLTCategory(catId?: string): ChangeCategory {
+function mapLTCategory(catId?: string, ruleId?: string): ChangeCategory {
   const id = (catId || "").toUpperCase();
-  if (id.includes("TYPO") || id.includes("GRAMMAR") || id.includes("AGREEMENT")) {
+  const rId = (ruleId || "").toUpperCase();
+  if (rId.includes("PREP") || id.includes("PREPOSITION")) {
+    return "preposition";
+  }
+  if (
+    id.includes("TYPO") ||
+    id.includes("GRAMMAR") ||
+    id.includes("AGREEMENT") ||
+    id.includes("CASING") ||
+    id.includes("PUNCTUATION")
+  ) {
     return "grammar";
   }
   if (id.includes("REDUNDANCY") || id.includes("STYLE")) {
@@ -821,50 +658,193 @@ function mapLTCategory(catId?: string): ChangeCategory {
   return "word-choice";
 }
 
-function localizeLTReason(
+/**
+ * Pure localized explanations for LanguageTool matches — NEVER pastes
+ * raw English LanguageTool messages into zh-HK / zh-TW modes.
+ */
+function localizeLTExplanation(
   match: LTMatch,
   original: string,
   improved: string,
   lang: ExplanationLang
-): string {
+): { title: string; reason: string } {
+  const ruleId = (match.rule?.id || "").toUpperCase();
+  const catId = (match.rule?.category?.id || "").toUpperCase();
+
   if (lang === "en") {
-    return match.shortMessage || match.message;
+    return {
+      title: match.shortMessage || `Use "${improved}" instead of "${original}"`,
+      reason: match.message || `Replace "${original}" with "${improved}".`,
+    };
   }
-  const cat = (match.rule?.category?.id || "").toUpperCase();
-  const baseMsg = match.shortMessage || match.message;
-  if (cat.includes("TYPO")) {
-    return lang === "zh-HK"
-      ? `串字可能有誤，建議改為「${improved}」（${baseMsg}）。`
-      : `拼字可能有誤，建議修正為「${improved}」（${baseMsg}）。`;
+
+  const isHK = lang === "zh-HK";
+
+  // Specific high-frequency LanguageTool grammar rules
+  if (
+    ruleId.includes("AGR") ||
+    ruleId.includes("HAVE_HAS") ||
+    ruleId.includes("SUBJECT_VERB") ||
+    ruleId.includes("NON3PRS") ||
+    ruleId.includes("PERS_PRONOUN")
+  ) {
+    return {
+      title: isHK
+        ? `主詞與動詞一致：呢句應該用「${improved}」`
+        : `主詞與動詞一致：此處應使用「${improved}」`,
+      reason: isHK
+        ? `英文主詞單複數／人稱要同動詞配對，呢度「${original}」改做「${improved}」先啱文法。`
+        : `英文主詞人稱與單複數須與動詞一致，此處應將「${original}」改為「${improved}」。`,
+    };
   }
-  if (cat.includes("GRAMMAR")) {
-    return lang === "zh-HK"
-      ? `文法修正：「${original}」改為「${improved}」（${baseMsg}）。`
-      : `文法建議：將「${original}」改為「${improved}」（${baseMsg}）。`;
+
+  if (ruleId.includes("EN_A_VS_AN") || ruleId.includes("A_VS_AN")) {
+    return {
+      title: isHK
+        ? `不定冠詞 a / an：後面字首發音配「${improved}」`
+        : `不定冠詞用法：此處應使用「${improved}」`,
+      reason: isHK
+        ? `母音開頭嘅發音前面用 an、輔音開頭用 a，呢度改做「${improved}」先正確。`
+        : `依後方單字發音選擇冠詞 a 或 an，此處應修正為「${improved}」。`,
+    };
   }
-  return lang === "zh-HK"
-    ? `建議改用「${improved}」更自然準確（${baseMsg}）。`
-    : `建議改寫為「${improved}」更自然準確（${baseMsg}）。`;
+
+  if (
+    ruleId.includes("MORFOLOGIK") ||
+    ruleId.includes("HUNSPELL") ||
+    catId.includes("TYPO")
+  ) {
+    return {
+      title: isHK
+        ? `串字修正：「${original}」→「${improved}」`
+        : `拼字修正：「${original}」→「${improved}」`,
+      reason: isHK
+        ? `「${original}」串錯咗字，正確拼法係「${improved}」。`
+        : `「${original}」可能有拼字錯誤，正確寫法為「${improved}」。`,
+    };
+  }
+
+  if (ruleId.includes("UPPERCASE") || catId.includes("CASING")) {
+    return {
+      title: isHK
+        ? `大小寫規範：改為「${improved}」`
+        : `大小寫規範：應改為「${improved}」`,
+      reason: isHK
+        ? `句首、專有名詞或第一人稱 I 必須大寫，改為「${improved}」。`
+        : `句首或專有名詞須使用大寫，請改為「${improved}」。`,
+    };
+  }
+
+  if (ruleId.includes("REPEAT") || catId.includes("REDUNDANCY")) {
+    return {
+      title: isHK
+        ? `避免重複或冗詞：「${original}」→「${improved}」`
+        : `精簡重複字詞：「${original}」→「${improved}」`,
+      reason: isHK
+        ? `原文有重複或者多餘字眼，改用「${improved}」會簡潔自然好多。`
+        : `原句存在重複或冗贅措辭，改為「${improved}」更簡潔自然。`,
+    };
+  }
+
+  if (catId.includes("PUNCTUATION")) {
+    return {
+      title: isHK
+        ? `標點符號修正：改為「${improved}」`
+        : `標點符號修正：改為「${improved}」`,
+      reason: isHK
+        ? `標點或空格格式有誤，調整為「${improved}」更清晰易讀。`
+        : `標點格式建議調整為「${improved}」。`,
+    };
+  }
+
+  if (ruleId.includes("CONFUSION") || catId.includes("CONFUSED_WORDS")) {
+    return {
+      title: isHK
+        ? `易混淆字詞：呢句應該用「${improved}」`
+        : `易混淆字詞：此處應使用「${improved}」`,
+      reason: isHK
+        ? `「${original}」同「${improved}」意思唔同，按呢句上下文用「${improved}」先準確。`
+        : `「${original}」與「${improved}」語意不同，依句意應使用「${improved}」。`,
+    };
+  }
+
+  if (catId.includes("GRAMMAR")) {
+    return {
+      title: isHK
+        ? `文法修正：「${original}」→「${improved}」`
+        : `文法修正：「${original}」→「${improved}」`,
+      reason: isHK
+        ? `按呢句嘅時態或句式結構，用「${improved}」取代「${original}」先符合標準英文文法。`
+        : `依句子的時態與文法結構，建議將「${original}」修正為「${improved}」。`,
+    };
+  }
+
+  return {
+    title: isHK
+      ? `地道用字建議：「${original}」→「${improved}」`
+      : `用字建議：「${original}」→「${improved}」`,
+    reason: isHK
+      ? `喺呢個語境入面，改用「${improved}」會比「${original}」更自然準確。`
+      : `在此語境中使用「${improved}」比「${original}」更自然準確。`,
+  };
 }
 
 /**
- * Calls the official free LanguageTool public API (no API key needed)
- * with a strict timeout so offline/rate-limited environments gracefully fall back
- * to our local rule engine.
+ * Extracts the complete sentence containing [offset, offset + length]
+ * and returns both the original sentence and the sentence with the fix applied.
+ */
+function extractSentencePair(
+  fullText: string,
+  offset: number,
+  length: number,
+  replacement: string
+): { sentenceBad: string; sentenceGood: string } {
+  const beforeText = fullText.slice(0, offset);
+  const afterText = fullText.slice(offset + length);
+
+  const prevBoundary = Math.max(
+    beforeText.lastIndexOf("."),
+    beforeText.lastIndexOf("!"),
+    beforeText.lastIndexOf("?"),
+    beforeText.lastIndexOf("\n")
+  );
+  const sentStart = prevBoundary === -1 ? 0 : prevBoundary + 1;
+
+  const nextMatch = afterText.search(/[.!?\n]/);
+  const sentEnd =
+    nextMatch === -1 ? fullText.length : offset + length + nextMatch + 1;
+
+  const rawSentence = fullText.slice(sentStart, sentEnd);
+  const leadingSpaces = rawSentence.length - rawSentence.trimStart().length;
+  const localOffset = offset - sentStart - leadingSpaces;
+
+  const sentenceBad = rawSentence.trim();
+  const sentenceGood =
+    localOffset >= 0 && localOffset + length <= sentenceBad.length
+      ? (
+          sentenceBad.slice(0, localOffset) +
+          replacement +
+          sentenceBad.slice(localOffset + length)
+        )
+          .replace(/\s{2,}/g, " ")
+          .trim()
+      : sentenceBad;
+
+  return { sentenceBad, sentenceGood };
+}
+
+/**
+ * Calls the official free LanguageTool public API (no API key needed).
+ * Strictly filters out blank/whitespace replacements and extracts full sentence
+ * pairs so mistake cards & quizzes always have complete sentence context.
  */
 async function enhanceWithFreeLanguageTool(params: {
   text: string;
   englishVariant: EnglishVariant;
   lang: ExplanationLang;
 }): Promise<{ text: string; changes: ChangeItem[]; usedLT: boolean }> {
-  // Skip calling LanguageTool if text is predominantly CJK
-  const cjkChars = (params.text.match(/[\u3400-\u9FFF]/g) || []).length;
-  if (cjkChars > params.text.length * 0.4) {
-    return { text: params.text, changes: [], usedLT: false };
-  }
-
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 4500);
+  const timer = setTimeout(() => controller.abort(), 5000);
 
   try {
     const form = new URLSearchParams();
@@ -895,37 +875,68 @@ async function enhanceWithFreeLanguageTool(params: {
           m.length > 0 &&
           m.offset >= 0
       )
-      // Sort descending by offset so replacements don't shift earlier indices
       .sort((a, b) => b.offset - a.offset);
 
+    const originalSnapshot = params.text;
     let updated = params.text;
     const changes: ChangeItem[] = [];
     let lastStart = Number.POSITIVE_INFINITY;
 
     for (const m of matches.slice(0, 8)) {
-      if (m.offset + m.length > lastStart) continue; // avoid overlapping edits
+      if (m.offset + m.length > lastStart) continue;
+
       const original = updated.slice(m.offset, m.offset + m.length);
-      const improved = m.replacements[0].value;
-      if (!improved || original === improved) continue;
-      // Do not overwrite placeholder like [Name]
+      // Pick the first non-empty, non-whitespace replacement only!
+      const validReplacement = m.replacements.find(
+        (r) => typeof r.value === "string" && r.value.trim().length > 0
+      );
+      if (!validReplacement) continue;
+
+      const improved = validReplacement.value.trim();
+      if (!original.trim() || original.trim() === improved) continue;
       if (original.includes("[") || original.includes("]")) continue;
+
+      const { sentenceBad, sentenceGood } = extractSentencePair(
+        originalSnapshot,
+        m.offset,
+        m.length,
+        improved
+      );
 
       updated =
         updated.slice(0, m.offset) + improved + updated.slice(m.offset + m.length);
       lastStart = m.offset;
 
-      changes.unshift({
-        original,
+      const { title, reason } = localizeLTExplanation(
+        m,
+        original.trim(),
         improved,
-        reason: localizeLTReason(m, original, improved, params.lang),
-        category: mapLTCategory(m.rule?.category?.id),
-        patternKey: m.rule?.id
-          ? `lt-${m.rule.id.toLowerCase().replace(/[^a-z0-9]+/g, "-").slice(0, 36)}`
+        params.lang
+      );
+
+      const category = mapLTCategory(m.rule?.category?.id, m.rule?.id);
+      const hasSentenceContext =
+        sentenceBad.split(/\s+/).length >= 3 &&
+        sentenceGood.split(/\s+/).length >= 3 &&
+        sentenceBad !== sentenceGood;
+
+      // Only record reusable grammar/word-choice rules (not one-off typos/casing) into Mistake Notebook
+      const isReusableRule =
+        hasSentenceContext &&
+        category !== "translation" &&
+        !(m.rule?.id || "").toUpperCase().includes("UPPERCASE");
+
+      changes.unshift({
+        original: original.trim(),
+        improved,
+        reason,
+        category,
+        patternKey: isReusableRule && m.rule?.id
+          ? `lt-${m.rule.id.toLowerCase().replace(/[^a-z0-9]+/g, "-").slice(0, 36)}-${original.trim().toLowerCase()}`
           : undefined,
-        patternTitle:
-          m.shortMessage || `${original} → ${improved}`,
-        exampleBad: original,
-        exampleGood: improved,
+        patternTitle: title,
+        exampleBad: hasSentenceContext ? sentenceBad : undefined,
+        exampleGood: hasSentenceContext ? sentenceGood : undefined,
       });
     }
 
@@ -938,10 +949,11 @@ async function enhanceWithFreeLanguageTool(params: {
 }
 
 /**
- * Full Free Basic Edition engine (Zero API Key required):
- * 1. Curated role examples (instant rich HK mixed-language handling)
- * 2. Built-in 30+ HK Chinglish, grammar, preposition & role/tone engine
- * 3. Free LanguageTool Public API for general English grammar & spelling
+ * Free Basic Edition engine (Zero API Key required):
+ * Honest & transparent:
+ * - Strictly handles English grammar, spelling & Hong Kong Chinglish rules
+ * - If Chinese / mixed-language input is detected, refuses to output a half-baked
+ *   partial translation and instead guides the user clearly to use English or add a free Gemini Key.
  */
 export async function runFreeBasicCheck(params: {
   text: string;
@@ -957,53 +969,34 @@ export async function runFreeBasicCheck(params: {
   const lang = params.explanationLang;
   const isMixed = containsCJK(raw);
 
-  // If this matches one of our rich curated Hong Kong mixed-language examples,
-  // use the curated response so Cantonese mixed examples shine immediately
-  const curatedTriggers = [
-    "extend 個 essay deadline",
-    "病咗唔舒服",
-    "push back 去 3pm",
-    "client deck first",
-    "launch date",
-    "presentation slides tonight",
-    "social media bring many convenience",
-    "睇完未",
-    "星期五前",
-    "重點結論",
-    "呢個 sprint",
-  ];
-  if (curatedTriggers.some((t) => raw.toLowerCase().includes(t.toLowerCase()))) {
-    const curated = buildDemoCheckResponse(params);
+  // Honest guard: Free Basic Edition does NOT translate Chinese / Cantonese mixed text.
+  // Never emit a broken half-Chinese / half-English output.
+  if (isMixed) {
     return {
-      ...curated,
-      providerUsed: "basic-free:hk-rules",
+      improvedText: raw,
+      isMixedLanguage: true,
+      naturalnessScore: 0,
+      improvedScore: 0,
+      needsAIForChinese: true,
+      summaryNote: pickLang(
+        lang,
+        "免費基本版只支援「純英文」文法與港式英文改錯，無法翻譯中文／廣東話。請改輸入英文草稿，或於右上角設定加入免費 Gemini API Key 解鎖完整中英翻譯與語氣改寫。",
+        "免費基本版僅支援「純英文」文法與常見語病改錯，無法翻譯中文內容。請改輸入英文，或於設定加入免費 Gemini API Key 解鎖完整中英翻譯與語氣改寫。",
+        "Free Basic mode only checks English grammar & Chinglish — it cannot translate Chinese. Enter an English draft or add a free Gemini API key in Settings for full Chinese-to-English rewriting."
+      ),
+      changes: [],
+      providerUsed: "basic-free:english-only",
       engineMode: "basic-free",
-      isDemo: true,
+      isDemo: false,
     };
   }
 
   let working = raw;
   const changes: ChangeItem[] = [];
 
-  // Step 1: Common Cantonese mixed-draft phrase translations
-  if (isMixed) {
-    for (const item of CANTONESE_MIXED_REPLACEMENTS) {
-      if (item.regex.test(working)) {
-        working = working.replace(item.regex, ` ${item.replacement} `);
-        changes.push({
-          original: item.originalLabel,
-          improved: item.replacement,
-          reason: pickLang(lang, item.reasonHK, item.reasonTW, item.reasonEN),
-          category: "translation",
-        });
-      }
-    }
-  }
-
-  // Step 2: Built-in Hong Kong Chinglish & Grammar Rules
+  // Step 1: Built-in Hong Kong Chinglish & Grammar Rules
   for (const rule of LOCAL_GRAMMAR_AND_CHINGLISH_RULES) {
     if (rule.roles && !rule.roles.includes(params.role)) continue;
-    if (rule.tones && !rule.tones.includes(params.tone)) continue;
 
     const match = working.match(rule.regex);
     if (!match) continue;
@@ -1021,8 +1014,10 @@ export async function runFreeBasicCheck(params: {
           ? originalMatched.replace(rule.regex, rule.replacement)
           : originalMatched.replace(rule.regex, rule.replacement);
 
+      if (!improvedSample.trim()) continue;
+
       changes.push({
-        original: originalMatched,
+        original: originalMatched.trim(),
         improved: improvedSample.trim(),
         reason: pickLang(lang, rule.reasonHK, rule.reasonTW, rule.reasonEN),
         category: rule.category,
@@ -1034,7 +1029,7 @@ export async function runFreeBasicCheck(params: {
     }
   }
 
-  // Step 3: Free LanguageTool public grammar & spelling engine (no API key!)
+  // Step 2: Free LanguageTool public grammar & spelling engine
   const ltRes = await enhanceWithFreeLanguageTool({
     text: working,
     englishVariant: params.englishVariant,
@@ -1043,66 +1038,56 @@ export async function runFreeBasicCheck(params: {
   working = ltRes.text;
   changes.push(...ltRes.changes);
 
-  // Step 4: UK / US spelling normalization + Role & Tone polish
+  // Step 3: UK / US spelling normalization + Role grammar rules
   working = applySpellingVariant(working, params.englishVariant, lang, changes);
-  working = applyRoleAndTonePolish({
+  working = applyRoleGrammarPolish({
     text: working,
     role: params.role,
-    audience: params.audience,
-    tone: params.tone,
     lang,
     changes,
   });
 
-  // Deduplicate similar change entries
+  // Deduplicate & drop any empty changes
   const seen = new Set<string>();
   const dedupedChanges = changes.filter((c) => {
-    const k = `${c.original.toLowerCase()}->${c.improved.toLowerCase()}`;
+    const orig = c.original.trim();
+    const imp = c.improved.trim();
+    if (!orig || !imp || orig === imp) return false;
+    const k = `${orig.toLowerCase()}->${imp.toLowerCase()}`;
     if (seen.has(k)) return false;
     seen.add(k);
     return true;
   });
 
-  const stillHasCJK = containsCJK(working);
   const engineLabel = ltRes.usedLT
     ? "basic-free:languagetool+hk-rules"
     : "basic-free:hk-rules";
 
-  let summaryNote: string;
-  if (stillHasCJK) {
-    summaryNote = pickLang(
-      lang,
-      "免費基本版已修正當中嘅英文文法與港式語病；長句中英翻譯建議於右上角設定接入免費 Gemini Key 解鎖完整 AI 改寫。",
-      "免費基本版已修正其中的英文文法與常見語病；完整中文長句翻譯可於設定加入免費 Gemini API Key。",
-      "Free Basic mode fixed the English grammar and Chinglish patterns; add a free Gemini API key in Settings for full Chinese-to-English rewriting."
-    );
-  } else if (dedupedChanges.length > 0) {
-    summaryNote = pickLang(
-      lang,
-      `免費基本版（${ltRes.usedLT ? "LanguageTool 文法引擎＋港式規則庫" : "本地港式規則庫"}）共搵出並修正 ${dedupedChanges.length} 項文法或語氣細節。`,
-      `免費基本版（${ltRes.usedLT ? "LanguageTool 文法引擎＋規則庫" : "本地規則庫"}）共修正 ${dedupedChanges.length} 項文法與用字細節。`,
-      `Free Basic mode (${ltRes.usedLT ? "LanguageTool + HK rules" : "local rules"}) spotted and refined ${dedupedChanges.length} grammar & phrasing points.`
-    );
-  } else {
-    summaryNote = pickLang(
-      lang,
-      "呢句英文文法同串字已經好自然清晰，未發現明顯語病！（如需更深度語氣重寫可於設定接入 AI Key）",
-      "這句英文文法與拼字已相當自然正確，未發現明顯錯誤！",
-      "Your English already looks clean and grammatically solid — no obvious issues found!"
-    );
-  }
+  const summaryNote =
+    dedupedChanges.length > 0
+      ? pickLang(
+          lang,
+          `免費基本版（LanguageTool 外部文法檢查＋本地港式規則）共修正 ${dedupedChanges.length} 項文法／用字問題。免費版只改文法不改語氣，如需語氣重寫請接 Gemini Key。`,
+          `免費基本版（LanguageTool 文法檢查＋本地規則）共修正 ${dedupedChanges.length} 項文法與用字問題。免費版僅改文法不改語氣。`,
+          `Free Basic mode (LanguageTool + local HK rules) fixed ${dedupedChanges.length} grammar & phrasing issues. Add a Gemini API key in Settings for full tone rewriting.`
+        )
+      : pickLang(
+          lang,
+          "呢句英文文法同串字已經正確自然，未發現明顯語病！（免費版只檢查文法，如需進階語氣潤飾可於設定加入 Gemini Key）",
+          "這句英文的文法與拼字已正確自然，未發現明顯錯誤！（免費版僅檢查文法，進階語氣改寫需加入 AI Key）",
+          "Grammar and spelling look solid! (Free Basic mode checks grammar only — add an AI key in Settings for stylistic rewrites.)"
+        );
 
-  const naturalnessScore = stillHasCJK
-    ? 48
-    : dedupedChanges.length === 0
+  const naturalnessScore =
+    dedupedChanges.length === 0
       ? 92
       : Math.max(52, 88 - dedupedChanges.length * 8);
 
   return {
     improvedText: working,
-    isMixedLanguage: isMixed,
+    isMixedLanguage: false,
     naturalnessScore,
-    improvedScore: stillHasCJK ? 74 : Math.min(97, Math.max(92, naturalnessScore + 12)),
+    improvedScore: Math.min(97, Math.max(92, naturalnessScore + 12)),
     summaryNote,
     changes: dedupedChanges,
     providerUsed: engineLabel,
@@ -1118,51 +1103,18 @@ export async function runFreeBasicVariants(params: {
   explanationLang: ExplanationLang;
   englishVariant: EnglishVariant;
 }): Promise<VariantsResponse> {
-  const [natural, concise, polite] = await Promise.all([
-    runFreeBasicCheck({ ...params, tone: "natural" }),
-    runFreeBasicCheck({ ...params, tone: "shorter" }),
-    runFreeBasicCheck({ ...params, tone: "softer" }),
-  ]);
-
-  const lang = params.explanationLang;
-
+  const checked = await runFreeBasicCheck({ ...params, tone: "natural" });
   return {
     variants: [
       {
         style: "natural",
-        label: pickLang(lang, "自然地道", "自然地道", "Natural"),
-        text: natural.improvedText,
-        note: pickLang(
-          lang,
-          "免費基本版：修正文法與港式語病，保留原本語氣。",
-          "免費基本版：修正文法與常見語病，自然順口。",
-          "Free Basic: grammar & Chinglish refined while keeping your voice."
-        ),
-      },
-      {
-        style: "concise",
-        label: pickLang(lang, "精簡直白", "精簡直白", "Concise"),
-        text: concise.improvedText,
-        note: pickLang(
-          lang,
-          "免費基本版：去除冗長字句，更適合即時訊息。",
-          "免費基本版：精簡冗詞，直奔重點。",
-          "Free Basic: trimmed filler words for quicker reading."
-        ),
-      },
-      {
-        style: "polite",
-        label: pickLang(lang, "委婉得體", "委婉得體", "Polite"),
-        text: polite.improvedText,
-        note: pickLang(
-          lang,
-          "免費基本版：語氣更柔和禮貌，適合正式請求。",
-          "免費基本版：語氣委婉有禮，適合正式溝通。",
-          "Free Basic: softened phrasing for polite requests."
-        ),
+        label: pickLang(params.explanationLang, "文法修正版", "文法修正版", "Grammar Checked"),
+        text: checked.improvedText,
+        note: checked.summaryNote,
       },
     ],
-    providerUsed: natural.providerUsed,
+    providerUsed: checked.providerUsed,
+    engineMode: "basic-free",
     isDemo: false,
   };
 }

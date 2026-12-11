@@ -24,6 +24,7 @@ export interface RoleDefinition {
   defaultAudience: Audience;
   audiences: AudienceOption[];
   promptGuidance: string;
+  basicExamples: RoleExample[];
   examples: RoleExample[];
 }
 
@@ -60,6 +61,26 @@ export const ROLE_DEFINITIONS: Record<UserRole, RoleDefinition> = {
     ],
     promptGuidance:
       "The writer is a UNIVERSITY / SECONDARY STUDENT (學生). Prioritize grammatical precision, clean sentence structure, appropriate academic/respectful register (e.g., addressing professors politely without sounding stiff or archaic, avoiding Chinglish and overly casual slang in academic or internship contexts, while staying friendly and natural with groupmates/friends).",
+    basicExamples: [
+      {
+        label: "問教授延交功課",
+        audience: "general",
+        tone: "natural",
+        text: "Hi Prof, because I was sick yesterday, so I did a mistake on the essay and I look forward to hear from you.",
+      },
+      {
+        label: "組員討論功課",
+        audience: "general",
+        tone: "natural",
+        text: "Hey guys, can we discuss about the presentation slides tonight? We has too much questions to review.",
+      },
+      {
+        label: "學術寫作改錯",
+        audience: "general",
+        tone: "natural",
+        text: "Although social media brings many convenience to students, but it also makes them lose focus.",
+      },
+    ],
     examples: [
       {
         label: "問教授延交功課",
@@ -109,6 +130,26 @@ export const ROLE_DEFINITIONS: Record<UserRole, RoleDefinition> = {
     ],
     promptGuidance:
       "The writer is an OFFICE WORKER / WORKING PROFESSIONAL (打工仔) in Hong Kong / APAC. Prioritize clear, natural, modern workplace English (Slack, Teams, email). Eliminate classic Hong Kong office Chinglish and redundant business clichés (e.g., 'please kindly', 'revert back', 'discuss about', 'do the needful', 'I very agree', 'back to office' used unnaturally). Keep tone polite yet confident, never overly submissive.",
+    basicExamples: [
+      {
+        label: "跟進報告 Email",
+        audience: "general",
+        tone: "natural",
+        text: "Hi Amy, please kindly revert back to me before 5pm so we can discuss about the next step. Thx!",
+      },
+      {
+        label: "向 Boss 改期",
+        audience: "general",
+        tone: "natural",
+        text: "Hi Boss, I cannot attend to the meeting tomorrow. I very appreciate your understanding and look forward to hear from you.",
+      },
+      {
+        label: "聯絡客戶修改",
+        audience: "general",
+        tone: "natural",
+        text: "Thanks for your kindly help! We received many feedback and wanna organize the color layout today.",
+      },
+    ],
     examples: [
       {
         label: "向 Boss 改會議時間",
@@ -169,6 +210,26 @@ export const ROLE_DEFINITIONS: Record<UserRole, RoleDefinition> = {
     ],
     promptGuidance:
       "The writer is a MANAGER / EXECUTIVE LEADER (管理層). Prioritize executive presence, crisp active voice, bottom-line-up-front (BLUF) clarity, persuasive framing, and clear ownership/CTAs. Remove weak hedging words ('just', 'actually', 'maybe', 'I think perhaps') unless tactful softening is specifically requested for constructive feedback or diplomatic pushback.",
+    basicExamples: [
+      {
+        label: "高層進度匯報",
+        audience: "general",
+        tone: "natural",
+        text: "Hi all, I just wanted to share an update. I think maybe we need to do a decision on the launch date and emphasize on quality.",
+      },
+      {
+        label: "團隊專案建議",
+        audience: "general",
+        tone: "natural",
+        text: "I suggest you to review the Q3 metrics before Friday. According to my opinion, this plan is more better for our team.",
+      },
+      {
+        label: "跨部門協調",
+        audience: "general",
+        tone: "natural",
+        text: "I concern about the current workload because there are too much tasks in this sprint. Please contact with me to align priorities.",
+      },
+    ],
     examples: [
       {
         label: "向高層匯報延期風險",

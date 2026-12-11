@@ -82,6 +82,22 @@ export interface CheckyStoreState {
     entry: Omit<HistoryEntry, "id" | "starred" | "createdAt">,
     usageMeta?: { engineMode?: "basic-free" | "ai"; usage?: TokenUsage }
   ) => HistoryEntry;
+  updateHistoryEntry: (
+    id: string,
+    updates: Partial<
+      Pick<
+        HistoryEntry,
+        | "improvedText"
+        | "tone"
+        | "changes"
+        | "summaryNote"
+        | "naturalnessScore"
+        | "improvedScore"
+        | "providerUsed"
+      >
+    >,
+    usageMeta?: { engineMode?: "basic-free" | "ai"; usage?: TokenUsage }
+  ) => void;
   recordExtraUsage: (meta: {
     engineMode?: "basic-free" | "ai";
     usage?: TokenUsage;
@@ -137,6 +153,27 @@ function accumulateUsage(
   };
 }
 
+function isValidSentenceExample(bad?: string, good?: string): boolean {
+  const b = (bad || "").trim();
+  const g = (good || "").trim();
+  if (!b || !g || b === g) return false;
+  // Require at least 3 words so bare 1-word fragments (like "has" vs "have") or blanks never enter the notebook
+  return b.split(/\s+/).length >= 3 && g.split(/\s+/).length >= 3;
+}
+
+function sanitizeMistakesMap(
+  raw: Record<string, MistakePattern>
+): Record<string, MistakePattern> {
+  const clean: Record<string, MistakePattern> = {};
+  for (const [k, item] of Object.entries(raw)) {
+    if (!item || !isValidSentenceExample(item.exampleBad, item.exampleGood)) {
+      continue;
+    }
+    clean[k] = item;
+  }
+  return clean;
+}
+
 function mergeChangesIntoMistakes(
   current: Record<string, MistakePattern>,
   changes: ChangeItem[],
@@ -147,12 +184,18 @@ function mergeChangesIntoMistakes(
 
   for (const ch of changes) {
     const key = ch.patternKey?.trim().toLowerCase();
-    if (!key) continue;
+    const orig = ch.original?.trim() || "";
+    const imp = ch.improved?.trim() || "";
+    if (!key || !orig || !imp || orig === imp) continue;
 
     const existing = next[key];
+    const exBad = (ch.exampleBad || existing?.exampleBad || "").trim();
+    const exGood = (ch.exampleGood || existing?.exampleGood || "").trim();
+    if (!isValidSentenceExample(exBad, exGood)) continue;
+
     const sample = {
-      original: ch.original,
-      improved: ch.improved,
+      original: orig,
+      improved: imp,
       timestamp: now,
     };
 
@@ -166,8 +209,8 @@ function mergeChangesIntoMistakes(
         roleTags,
         explanation: ch.reason || existing.explanation,
         title: ch.patternTitle || existing.title,
-        exampleBad: ch.exampleBad || existing.exampleBad || ch.original,
-        exampleGood: ch.exampleGood || existing.exampleGood || ch.improved,
+        exampleBad: exBad,
+        exampleGood: exGood,
         recentSamples: [sample, ...existing.recentSamples].slice(0, 5),
         lastSeenAt: now,
         isSeeded: false,
@@ -177,14 +220,14 @@ function mergeChangesIntoMistakes(
     } else {
       next[key] = {
         patternKey: key,
-        title: ch.patternTitle || `${ch.original} → ${ch.improved}`,
+        title: ch.patternTitle || `${orig} → ${imp}`,
         category: ch.category,
         roleTags: [role],
         count: 1,
         correctQuizCount: 0,
         mastery: "new",
-        exampleBad: ch.exampleBad || ch.original,
-        exampleGood: ch.exampleGood || ch.improved,
+        exampleBad: exBad,
+        exampleGood: exGood,
         explanation: ch.reason,
         recentSamples: [sample],
         lastSeenAt: now,
@@ -261,6 +304,29 @@ export const useCheckyStore = create<CheckyStoreState>()(
 
         return entry;
       },
+
+      updateHistoryEntry: (id, updates, usageMeta) =>
+        set((state) => {
+          const now = Date.now();
+          const target = state.history.find((h) => h.id === id);
+          return {
+            history: state.history.map((item) =>
+              item.id === id ? { ...item, ...updates } : item
+            ),
+            mistakes:
+              updates.changes && target
+                ? mergeChangesIntoMistakes(
+                    state.mistakes,
+                    updates.changes,
+                    target.role,
+                    now
+                  )
+                : state.mistakes,
+            dailyUsage: usageMeta
+              ? accumulateUsage(state.dailyUsage, usageMeta)
+              : state.dailyUsage,
+          };
+        }),
 
       recordExtraUsage: (meta) =>
         set((state) => ({
@@ -413,7 +479,10 @@ export const useCheckyStore = create<CheckyStoreState>()(
               : currentState.dailyUsage,
           mistakes:
             persisted.mistakes && typeof persisted.mistakes === "object"
-              ? { ...currentState.mistakes, ...persisted.mistakes }
+              ? sanitizeMistakesMap({
+                  ...currentState.mistakes,
+                  ...persisted.mistakes,
+                })
               : currentState.mistakes,
           history: Array.isArray(persisted.history)
             ? persisted.history

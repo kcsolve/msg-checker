@@ -8,6 +8,7 @@ import {
   KeyRound,
   RotateCcw,
   Server,
+  ShieldCheck,
   Trash2,
   Upload,
   X,
@@ -117,10 +118,10 @@ export function SettingsDrawer({
         <div className="flex items-center justify-between border-b border-zinc-100 px-5 py-4 dark:border-zinc-800">
           <div>
             <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-50">
-              偏好與 AI 引擎設定
+              偏好、AI 引擎與私隱設定
             </h2>
             <p className="text-xs text-zinc-500 dark:text-zinc-400">
-              所有設定與錯題進度均安全存於你本地瀏覽器
+              歷史與設定存於本機；提交檢查嘅文字會送往所選外部服務
             </p>
           </div>
           <button
@@ -249,7 +250,7 @@ export function SettingsDrawer({
                   </span>
                 ) : (
                   <span>
-                    目前使用<strong className="text-zinc-900 dark:text-zinc-100">免費基本版（免 API Key）</strong>：內建 LanguageTool 免費文法引擎＋30+ 港式英文／角色語氣規則，日常英文改錯與微學習完全免費可用。如需長文廣東話深度翻譯，可於上方改用免費 Gemini Key 或本機 Ollama。
+                    目前使用<strong className="text-zinc-900 dark:text-zinc-100">免費基本版（免 API Key）</strong>：只支援<strong>純英文文法與港式語病改錯</strong>（透過外部 LanguageTool 公開 API ＋ 本地規則庫），不支援中文翻譯或語氣改寫。想解鎖完整中英翻譯、四種語氣與回覆情境，請於上方選擇 <strong>Google Gemini</strong> 並填入自己的免費 API Key。
                   </span>
                 )}
               </div>
@@ -359,6 +360,25 @@ export function SettingsDrawer({
                 提示：免費基本版（LanguageTool）約限 20 次/分鐘；Gemini 免費 Key 有每日請求數限制；OpenAI / Claude 按用量計費。系統亦會自動攔截 429 限流錯誤並提供一鍵轉回免費基本版。
               </p>
             </div>
+          </div>
+
+          {/* Honest Privacy & Data Flow Notice */}
+          <div className="space-y-2 rounded-2xl border border-zinc-200/80 bg-zinc-50/70 p-4 text-[11.5px] leading-relaxed text-zinc-600 dark:border-zinc-800 dark:bg-zinc-900/50 dark:text-zinc-400">
+            <div className="flex items-center gap-1.5 text-xs font-semibold text-zinc-800 dark:text-zinc-200">
+              <ShieldCheck className="h-3.5 w-3.5 text-teal-600" />
+              私隱與資料傳送說明
+            </div>
+            <ul className="list-disc space-y-1 pl-4">
+              <li>
+                <strong className="text-zinc-800 dark:text-zinc-200">本機儲存</strong>：你的歷史紀錄、錯題本、設定與自帶 API Key 只存於此瀏覽器本地（`localStorage`），本網站不設後端資料庫、無需註冊帳號。
+              </li>
+              <li>
+                <strong className="text-zinc-800 dark:text-zinc-200">免費基本版（外部服務）</strong>：送出檢查的<strong>純英文句子</strong>會傳送至外部 <strong>LanguageTool 公開 API</strong> 作免費文法檢查（請勿輸入機密密碼或個人私隱資料）。
+              </li>
+              <li>
+                <strong className="text-zinc-800 dark:text-zinc-200">完整 AI 模式</strong>：如需中文／中英夾雜成句翻譯與語氣重寫，請自行填入 <strong>Google Gemini API Key</strong>（或 OpenAI / 本機 Ollama），文字會直接送往你選定的供應商。
+              </li>
+            </ul>
           </div>
 
           {/* Local Backup & Reset */}

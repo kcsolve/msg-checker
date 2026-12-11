@@ -5,6 +5,7 @@ import {
   Check,
   Copy,
   GitCompareArrows,
+  KeyRound,
   Loader2,
   RefreshCw,
   Sparkles,
@@ -22,11 +23,12 @@ interface ResultCardProps {
   result: CheckResponse;
   starred: boolean;
   isRefining: boolean;
+  isBasicFree: boolean;
   activeTone: ToneStyle;
   onToggleStar: () => void;
   onQuickRefine: (tone: ToneStyle, instruction?: string) => void;
+  onOpenSettings: () => void;
   onUseAsDraft: (text: string) => void;
-  copiedSignal?: number;
 }
 
 const QUICK_REFINE_ACTIONS: Array<{
@@ -50,9 +52,11 @@ export function ResultCard({
   result,
   starred,
   isRefining,
+  isBasicFree,
   activeTone,
   onToggleStar,
   onQuickRefine,
+  onOpenSettings,
   onUseAsDraft,
 }: ResultCardProps) {
   const [showDiff, setShowDiff] = useState(true);
@@ -82,7 +86,7 @@ export function ResultCard({
       setCopied(true);
       setTimeout(() => setCopied(false), 1800);
     } catch {
-      // Fallback for restricted clipboard environments
+      // Fallback
     }
   }
 
@@ -93,7 +97,7 @@ export function ResultCard({
         <div className="flex items-center gap-2">
           <span className="inline-flex items-center gap-1 rounded-full bg-teal-50 px-2.5 py-1 text-xs font-semibold text-teal-800 dark:bg-teal-950/70 dark:text-teal-300">
             <Sparkles className="h-3 w-3" />
-            地道自然英文
+            {isBasicFree ? "文法修正結果" : "地道自然英文"}
           </span>
 
           {/* Naturalness Upgrade Meter */}
@@ -240,32 +244,52 @@ export function ResultCard({
         )}
       </div>
 
-      {/* Checky-Style One-Tap Refine Bar */}
+      {/* Footer: Honest Basic Notice OR AI One-Tap Refine Bar */}
       <div className="flex flex-wrap items-center justify-between gap-2 border-t border-zinc-100 bg-zinc-50/70 px-4 py-2.5 sm:px-5 dark:border-zinc-800/80 dark:bg-zinc-900/40">
-        <div className="flex flex-wrap items-center gap-1.5">
-          <span className="mr-1 text-[11px] font-medium text-zinc-500 dark:text-zinc-400">
-            一鍵微調
-          </span>
-          {QUICK_REFINE_ACTIONS.map((action) => {
-            const isCurrent = !action.instruction && activeTone === action.tone;
-            return (
-              <button
-                key={action.label}
-                type="button"
-                disabled={isRefining}
-                onClick={() => onQuickRefine(action.tone, action.instruction)}
-                className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-medium transition disabled:opacity-50 ${
-                  isCurrent
-                    ? "border-teal-600 bg-teal-600 text-white dark:border-teal-500 dark:bg-teal-500 dark:text-zinc-950"
-                    : "border-zinc-200 bg-white text-zinc-700 hover:border-teal-300 hover:text-teal-800 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:border-teal-700 dark:hover:text-teal-300"
-                }`}
-              >
-                {action.instruction && <RefreshCw className="h-3 w-3" />}
-                {action.label}
-              </button>
-            );
-          })}
-        </div>
+        {isBasicFree ? (
+          <div className="flex flex-wrap items-center gap-2 text-[11.5px] text-zinc-500 dark:text-zinc-400">
+            <span>免費版只修正文法、唔改語氣；</span>
+            <button
+              type="button"
+              onClick={onOpenSettings}
+              className="inline-flex items-center gap-1 font-semibold text-teal-700 hover:underline dark:text-teal-400"
+            >
+              <KeyRound className="h-3 w-3" />
+              加入免費 Gemini Key 解鎖語氣改寫
+            </button>
+          </div>
+        ) : (
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span
+              title="每次微調會消耗 1 次額度，並直接更新同一筆紀錄"
+              className="mr-1 text-[11px] font-medium text-zinc-500 dark:text-zinc-400"
+            >
+              微調（每次耗 1 次）
+            </span>
+            {QUICK_REFINE_ACTIONS.map((action) => {
+              const isCurrent =
+                !action.instruction && activeTone === action.tone;
+              return (
+                <button
+                  key={action.label}
+                  type="button"
+                  disabled={isRefining}
+                  onClick={() =>
+                    onQuickRefine(action.tone, action.instruction)
+                  }
+                  className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-medium transition disabled:opacity-50 ${
+                    isCurrent
+                      ? "border-teal-600 bg-teal-600 text-white dark:border-teal-500 dark:bg-teal-500 dark:text-zinc-950"
+                      : "border-zinc-200 bg-white text-zinc-700 hover:border-teal-300 hover:text-teal-800 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:border-teal-700 dark:hover:text-teal-300"
+                  }`}
+                >
+                  {action.instruction && <RefreshCw className="h-3 w-3" />}
+                  {action.label}
+                </button>
+              );
+            })}
+          </div>
+        )}
 
         <button
           type="button"
